@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glorious Mysteries Jeopardy</title>
+<meta name="claude:search" content="A Jeopardy-style quiz game about the five Glorious Mysteries of the Rosary. Teams pick clues from a board of six categories worth 100 to 500 points, reveal answers, keep score, and finish with a wagering Final Jeopardy round. Looks like a bright ivory game-show board with gold headers and crimson tiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plan: one board, themed per set through the tokens above. */
+:root{
+  --bg:#fff8e8; --glow:#ffffff; --panel:#fffdf6; --text:#3a0a14; --muted:#7a4a53; --line:#dcc17a; --title:#9b1b30; --cross:#c9962a; --tile:#9b1b30; --tile-hover:#b4263d; --tile-used:#efe2c0; --num:#f9de8a; --head:#e0b13c; --head-text:#4a0b16; --accent:#9b1b30; --accent-d:#7c1426; --accent-text:#ffffff; --hover:#f6e7bf; --input-bg:#ffffff; --input-text:#3a0a14; --neg:#b3263e; --spot:#e0b13c; --spot-text:#4a0b16; --paper:#ffffff; --ink:#4a0b16; --paper-line:#e6d3a0; --paper-line2:#cdb06a; --paper-hover:#f6e7bf; --paper-muted:#7a4a53; --scrim:rgba(40,10,15,.72); --focus:#9b1b30;
+  --good:#2f7d4f; --bad:#b3263e;
+  --display:'Oswald','Arial Narrow',Arial,sans-serif; --body:'Spectral',Georgia,serif;
+}
+html{color-scheme:light;height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 50% -10%,var(--glow),var(--bg));color:var(--text);font-family:var(--body);font-size:18px;line-height:1.5}
+[hidden]{display:none!important}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:26px;height:36px;flex:none}
+.brand h1{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(18px,3.2vw,28px);color:var(--title);line-height:1.1}
+.brand small{display:block;font-family:var(--body);font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;font-size:.8rem;color:var(--muted)}
+.right{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+a.btn{text-decoration:none;display:inline-block}
+.btn{cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 14px;border-radius:6px;font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.primary:hover{background:var(--accent-d)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+main{width:min(1200px,100%);margin:0 auto;padding:clamp(16px,3vw,28px) clamp(16px,3vw,32px) 48px}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 26 36" aria-hidden="true"><path d="M10 0h6v11h10v6H16v19h-6V17H0v-6h10z" style="fill:var(--cross)"/></svg>
+    <h1>Glorious Mysteries <small>A review game on the five mysteries</small></h1>
+  </div>
+  <div class="right">
+    <a class="btn" href="index.html">All mysteries</a>
+    <div class="tools" id="tools" hidden>
+      <button class="btn" id="finalBtn" type="button">Final Jeopardy</button>
+      <button class="btn" id="newBtn" type="button">New game</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<style>
+.panel{max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,32px)}
+.panel h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-weight:500;color:var(--title);font-size:1.5rem;margin-bottom:6px}
+.panel p{color:var(--muted);margin:0 0 18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
+.field input,.field select{background:var(--input-bg);color:var(--input-text);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:6px}
+.field.check label{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-family:var(--body);font-size:1rem;color:var(--muted)}
+.how{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--muted);font-size:.95rem}
+.how li::before{content:"\2020\00a0";color:var(--title)}
+</style>
+<section id="setup" class="panel" aria-labelledby="setupTitle">
+  <h2 id="setupTitle">Choose your teams</h2>
+  <p>Divide into teams, give each a name, and start. Questions come from the Gospels and Church tradition.</p>
+  <div class="field">
+    <label for="teamCount">Number of teams</label>
+    <select id="teamCount">
+      <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+    </select>
+  </div>
+  <div class="names" id="teamNames"></div>
+  <div class="field check"><label for="penalty"><input type="checkbox" id="penalty"> Take points off for wrong answers</label></div>
+  <button class="btn primary" id="startBtn" type="button" style="margin-top:12px">Start game</button>
+  <ul class="how">
+    <li>Pick a tile, read the clue aloud, and let teams call out answers.</li>
+    <li>Teams write answers on whiteboards. Reveal the answer, then mark every team that got it right.</li>
+    <li>When the board is clear, or whenever you are ready, finish with Final Jeopardy.</li>
+  </ul>
+</section>
+
+<style>
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
+.team .tn{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .ts{grid-column:1;font-family:var(--display);font-weight:600;font-size:clamp(24px,3.6vw,36px);color:var(--title);font-variant-numeric:tabular-nums;line-height:1.1}
+.team .ts.neg{color:var(--neg)}
+.team .adj{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;gap:4px}
+.team .adj button{cursor:pointer;width:30px;height:26px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:var(--display);line-height:1}
+.team .adj button:hover{background:var(--tile)}
+</style>
+<div class="scores" id="scores" hidden></div>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cat{background:var(--head);color:var(--head-text);border-radius:6px;padding:10px 6px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:clamp(10px,1.5vw,18px);line-height:1.15;color:var(--head-text);overflow-wrap:break-word}
+.cat span{display:block;font-weight:500;font-size:.78em;opacity:.85}
+.cat .short{display:none}
+@media (max-width:640px){
+  .cat{padding:8px 2px;min-height:56px;overflow-wrap:normal}
+  .cat .full{display:none}
+  .cat .short{display:block;font-size:9.5px;letter-spacing:0;text-transform:none}
+}
+.tile{cursor:pointer;border:0;border-radius:6px;background:var(--tile);color:var(--num);font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,44px);min-height:clamp(54px,9vw,96px);font-variant-numeric:tabular-nums;transition:background .15s}
+.tile:hover{background:var(--tile-hover)}
+.tile:disabled{cursor:default;background:var(--tile-used);color:transparent}
+</style>
+<section id="board" class="board" aria-label="Game board" hidden></section>
+
+<style>
+.final{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,32px);display:grid;gap:16px}
+.final h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-weight:500;color:var(--title);font-size:1.5rem}
+.final .cluebox{background:var(--paper);color:var(--ink);border-radius:8px;padding:clamp(16px,3vw,28px);font-size:clamp(20px,3vw,30px);line-height:1.35}
+.final .ansbox{border-left:4px solid var(--title);padding:4px 14px;color:var(--text);font-size:1.1rem}
+.wagers{display:grid;gap:10px}
+.wrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.wrow input{width:130px;background:var(--input-bg);color:var(--input-text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.judge{display:grid;gap:8px}
+.jrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.jrow .res{font-family:var(--display);letter-spacing:.06em}
+.winner{background:var(--spot);color:var(--spot-text);border-radius:8px;padding:14px 18px;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:1.2rem}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section id="final" class="final" hidden aria-live="polite"></section>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;overflow-y:auto}
+.card{width:min(920px,100%);max-height:100%;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:12px;border-top:10px solid var(--accent);padding:clamp(18px,3.5vw,40px);display:grid;gap:18px}
+.card.anim{animation:rise .18s ease-out}
+@keyframes rise{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.card .meta{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-size:.95rem}
+.card .meta b{font-weight:600;font-size:1.3em}
+.card .x{cursor:pointer;border:1px solid var(--paper-line2);background:transparent;color:var(--ink);border-radius:6px;width:36px;height:36px;font-size:1.2rem;line-height:1}
+.card .x:hover{background:var(--paper-hover)}
+.card .q{font-size:clamp(24px,4.2vw,44px);line-height:1.25;font-weight:600;text-wrap:balance}
+.card .a{border-left:5px solid var(--accent);padding:4px 16px;font-size:clamp(20px,3vw,30px)}
+.card .a small{display:block;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.7rem;color:var(--paper-muted);margin-top:4px}
+.card .award{display:grid;gap:8px}
+.card .arow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--paper-line);border-radius:8px;padding:8px 12px}
+.card .arow .nm{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase}
+.card .arow .bt{display:flex;gap:8px}
+.card .btn{color:var(--ink);border-color:var(--paper-line2)}
+.card .btn:hover{background:var(--paper-hover)}
+.card .btn.primary{color:var(--accent-text)}
+.card .btn.good{background:transparent;color:var(--good);border-color:var(--good)}
+.card .btn.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+.card .btn.good:hover{background:#dcebdf}
+.card .btn.bad:hover{background:#f3dadd}
+.card .btn.good[aria-pressed="true"]{background:var(--good);color:#fff}
+.card .btn.bad[aria-pressed="true"]{background:var(--bad);color:#fff}
+.card .hint{margin:0;font-style:italic;color:var(--paper-muted);font-size:1rem}
+.card .btn.primary:hover{background:var(--accent-d)}
+</style>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Clue" hidden></div>
+
+<script>
+/* Clue bank: [value, clue, answer, reference]. One clue per tile, from the reviewed list. */
+const CATS = [
+  {
+    "name": "The Resurrection",
+    "sub": "",
+    "short": "Resurrection",
+    "clues": [
+      [
+        100,
+        "Jesus rose from the dead on this day of the week.",
+        "Sunday, the first day of the week",
+        "John 20:1"
+      ],
+      [
+        200,
+        "Jesus' body was wrapped in these before it was laid in the tomb.",
+        "Linen cloths",
+        "John 19:40"
+      ],
+      [
+        300,
+        "Mary Magdalene first mistook Jesus for this person.",
+        "The gardener",
+        "John 20:15"
+      ],
+      [
+        400,
+        "When Jesus appeared to the disciples in the locked room, he first said these words.",
+        "“Peace be with you”",
+        "John 20:19"
+      ],
+      [
+        500,
+        "Paul says that if Christ has not been raised, our preaching is empty and so is our this.",
+        "Faith",
+        "1 Corinthians 15:14"
+      ]
+    ]
+  },
+  {
+    "name": "The Ascension",
+    "sub": "",
+    "short": "Ascension",
+    "clues": [
+      [
+        100,
+        "Jesus appeared to the apostles for this many days before ascending.",
+        "Forty",
+        "Acts 1:3"
+      ],
+      [
+        200,
+        "Jesus told the apostles to wait in this city for the gift of the Holy Spirit.",
+        "Jerusalem",
+        "Acts 1:4"
+      ],
+      [
+        300,
+        "Two men in white asked the apostles why they were standing there looking up at this.",
+        "Heaven (the sky)",
+        "Acts 1:10-11"
+      ],
+      [
+        400,
+        "Mark says Jesus sat down at this place beside God.",
+        "The right hand of God",
+        "Mark 16:19"
+      ],
+      [
+        500,
+        "Jesus said the apostles would be his witnesses in Jerusalem, Judea, Samaria, and to the ends of this.",
+        "The earth",
+        "Acts 1:8"
+      ]
+    ]
+  },
+  {
+    "name": "The Descent",
+    "sub": "of the Holy Spirit",
+    "short": "Pentecost",
+    "clues": [
+      [
+        100,
+        "The Holy Spirit came upon the apostles on this feast.",
+        "Pentecost",
+        "Acts 2:1"
+      ],
+      [
+        200,
+        "The apostles began to speak in these.",
+        "Other languages (tongues)",
+        "Acts 2:4"
+      ],
+      [
+        300,
+        "This apostle preached to the crowd, and about three thousand were baptized.",
+        "Peter",
+        "Acts 2:14, 41"
+      ],
+      [
+        400,
+        "Pentecost is often called the birthday of this.",
+        "The Church",
+        "Tradition"
+      ],
+      [
+        500,
+        "Name three of the seven gifts of the Holy Spirit.",
+        "Wisdom, understanding, counsel, fortitude, knowledge, piety, fear of the Lord",
+        "Isaiah 11:2-3"
+      ]
+    ]
+  },
+  {
+    "name": "The Assumption",
+    "sub": "of Mary",
+    "short": "Assumption",
+    "clues": [
+      [
+        100,
+        "At the Assumption, Mary was taken body and soul into this place.",
+        "Heaven",
+        "Tradition"
+      ],
+      [
+        200,
+        "The Church teaches Mary was taken to heaven because of her unique role as this.",
+        "The Mother of God",
+        "Tradition"
+      ],
+      [
+        300,
+        "Revelation describes a woman clothed with this, often linked to Mary.",
+        "The sun",
+        "Revelation 12:1"
+      ],
+      [
+        400,
+        "Mary said all generations would call her this.",
+        "Blessed",
+        "Luke 1:48"
+      ],
+      [
+        500,
+        "After the crucifixion, Mary lived in the home of this disciple.",
+        "John",
+        "John 19:27"
+      ]
+    ]
+  },
+  {
+    "name": "The Coronation",
+    "sub": "of Mary",
+    "short": "Coronation",
+    "clues": [
+      [
+        100,
+        "Mary is the mother of this Person.",
+        "Jesus",
+        "Luke 1:31"
+      ],
+      [
+        200,
+        "Mary is honored with this royal title in heaven.",
+        "Queen of Heaven",
+        "Tradition"
+      ],
+      [
+        300,
+        "The prayer that ends the Rosary begins “Hail, holy ___.”",
+        "Queen",
+        "Tradition"
+      ],
+      [
+        400,
+        "The Church dedicates this month especially to the Rosary.",
+        "October",
+        "Tradition"
+      ],
+      [
+        500,
+        "The woman in Revelation 12:1 has this under her feet.",
+        "The moon",
+        "Revelation 12:1"
+      ]
+    ]
+  },
+  {
+    "name": "Fruits & Rosary",
+    "sub": "Basics",
+    "short": "Fruits",
+    "clues": [
+      [
+        100,
+        "This is the first Glorious Mystery.",
+        "The Resurrection",
+        "Tradition"
+      ],
+      [
+        200,
+        "The Glorious Mysteries are traditionally prayed on these two days.",
+        "Wednesday and Sunday",
+        "Tradition"
+      ],
+      [
+        300,
+        "The fruit of the Assumption.",
+        "A happy death",
+        "Tradition"
+      ],
+      [
+        400,
+        "Name the three other sets of mysteries.",
+        "Joyful, Luminous, and Sorrowful",
+        "Tradition"
+      ],
+      [
+        500,
+        "Name all five Glorious Mysteries in order.",
+        "Resurrection, Ascension, Descent of the Holy Spirit, Assumption, Coronation",
+        "Tradition"
+      ]
+    ]
+  }
+];
+
+const FINALS = [
+  {
+    "q": "Match each Glorious Mystery to its fruit: faith, hope, love of God, a happy death, trust in Mary's intercession.",
+    "a": "Resurrection: faith. Ascension: hope. Descent of the Holy Spirit: love of God. Assumption: a happy death. Coronation: trust in Mary's intercession."
+  }
+];
+
+const VALUES = [100, 200, 300, 400, 500];
+const $ = (s) => document.querySelector(s);
+
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) e.append(c);
+  return e;
+}
+
+let state = { mode: "setup", penalty: false, names: ["Team 1", "Team 2", "Team 3", "Team 4", "Team 5", "Team 6"], count: 3, teams: [], board: [], final: null };
+let cur = null;      // the open clue: { c, r, revealed, wrong:[], opener }
+
+function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US"); }
+
+function buildBoard() {
+  return CATS.map((cat) => VALUES.map((v) => {
+    const opts = cat.clues.filter((c) => c[0] === v);
+    const c = opts[Math.floor(Math.random() * opts.length)];
+    return { v, q: c[1], a: c[2], r: c[3], used: false };
+  }));
+}
+
+/* ---------- setup ---------- */
+function renderNames() {
+  const n = state.count;
+  const box = $("#teamNames");
+  box.replaceChildren();
+  for (let i = 0; i < n; i++) {
+    box.append(h("div", { class: "field" },
+      h("label", { for: "tn" + i }, "Team " + (i + 1)),
+      h("input", { id: "tn" + i, type: "text", maxlength: "24", value: state.names[i], oninput: (e) => { state.names[i] = e.target.value; } })
+    ));
+  }
+}
+
+function startGame() {
+  state.teams = [];
+  for (let i = 0; i < state.count; i++) {
+    state.teams.push({ name: (state.names[i] || "").trim() || "Team " + (i + 1), score: 0 });
+  }
+  state.board = buildBoard();
+  state.final = null;
+  state.mode = "game";
+  render();
+}
+
+/* ---------- scores and board ---------- */
+function renderScores() {
+  const box = $("#scores");
+  box.replaceChildren();
+  state.teams.forEach((t, i) => {
+    const adj = h("div", { class: "adj" },
+      h("button", { type: "button", "aria-label": "Add 100 to " + t.name, onclick: () => { t.score += 100; renderScores(); } }, "+"),
+      h("button", { type: "button", "aria-label": "Subtract 100 from " + t.name, onclick: () => { t.score -= 100; renderScores(); } }, "−")
+    );
+    box.append(h("div", { class: "team" },
+      h("div", { class: "tn", title: t.name }, t.name),
+      h("div", { class: "ts" + (t.score < 0 ? " neg" : "") }, fmt(t.score)),
+      adj));
+  });
+}
+
+function renderBoard() {
+  const b = $("#board");
+  b.replaceChildren();
+  CATS.forEach((cat) => {
+    const full = h("div", { class: "full" }, cat.name);
+    if (cat.sub) full.append(h("span", {}, cat.sub));
+    b.append(h("div", { class: "cat" }, full, h("div", { class: "short" }, cat.short)));
+  });
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < CATS.length; c++) {
+      const cell = state.board[c][r];
+      b.append(h("button", {
+        class: "tile", type: "button", id: "tile-" + c + "-" + r,
+        "aria-label": CATS[c].name + " " + CATS[c].sub + " for " + cell.v + (cell.used ? " (played)" : ""),
+        disabled: cell.used,
+        onclick: () => openClue(c, r)
+      }, cell.used ? "" : String(cell.v)));
+    }
+  }
+}
+
+/* ---------- clue card ---------- */
+function openClue(c, r) {
+  cur = { c, r, revealed: false, res: state.teams.map(() => 0), focus: null, fresh: true };
+  renderClue();
+  $("#overlay").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function pts(v, s) { return s === 1 ? v : (s === -1 && state.penalty ? -v : 0); }
+
+function setRes(i, s) {
+  const cell = state.board[cur.c][cur.r];
+  const old = cur.res[i];
+  const next = old === s ? 0 : s;
+  state.teams[i].score += pts(cell.v, next) - pts(cell.v, old);
+  cur.res[i] = next;
+  cur.focus = { i, s };
+  renderScores();
+  renderClue();
+}
+
+function renderClue() {
+  const cell = state.board[cur.c][cur.r];
+  const cat = CATS[cur.c];
+  const card = h("div", { class: "card" + (cur.fresh ? " anim" : "") });
+  cur.fresh = false;
+  card.append(h("div", { class: "meta" },
+    h("div", {}, cat.name + " " + cat.sub + " \u00b7 ", h("b", {}, String(cell.v))),
+    h("button", { class: "x", type: "button", "aria-label": "Close clue", onclick: closeClue }, "\u00d7")));
+  card.append(h("div", { class: "q" }, cell.q));
+  if (!cur.revealed) {
+    card.append(h("p", { class: "hint" }, "Teams: write your answer on your whiteboard and hold it up when time is called."));
+    card.append(h("div", {}, h("button", { class: "btn primary", id: "revealBtn", type: "button", onclick: () => { cur.revealed = true; renderClue(); } }, "Reveal answer")));
+  } else {
+    card.append(h("div", { class: "a" }, cell.a, h("small", {}, cell.r)));
+    card.append(h("p", { class: "hint" }, "Mark every team whose whiteboard was right. Tap a button again to undo it."));
+    const award = h("div", { class: "award" });
+    state.teams.forEach((t, i) => {
+      const r = cur.res[i];
+      award.append(h("div", { class: "arow" },
+        h("span", { class: "nm" }, t.name),
+        h("span", { class: "bt" },
+          h("button", { class: "btn good", type: "button", "data-i": String(i), "data-s": "1", "aria-pressed": r === 1 ? "true" : "false", onclick: () => setRes(i, 1) }, "Correct +" + cell.v),
+          h("button", { class: "btn bad", type: "button", "data-i": String(i), "data-s": "-1", "aria-pressed": r === -1 ? "true" : "false", onclick: () => setRes(i, -1) }, state.penalty ? "Wrong \u2212" + cell.v : "Wrong"))));
+    });
+    card.append(award);
+    card.append(h("div", {}, h("button", { class: "btn primary", type: "button", id: "doneBtn", onclick: closeClue }, "Done, close clue")));
+  }
+  $("#overlay").replaceChildren(card);
+  let f = null;
+  if (cur.focus) f = card.querySelector('[data-i="' + cur.focus.i + '"][data-s="' + cur.focus.s + '"]');
+  else f = cur.revealed ? card.querySelector(".btn.good") : $("#revealBtn");
+  if (f) f.focus();
+}
+
+function closeClue() {
+  if (!cur) return;
+  const cell = state.board[cur.c][cur.r];
+  if (cur.revealed || cur.res.some((x) => x !== 0)) cell.used = true;
+  const id = "tile-" + cur.c + "-" + cur.r;
+  cur = null;
+  $("#overlay").hidden = true;
+  document.body.style.overflow = "";
+  render();
+  const t = document.getElementById(id);
+  if (t && !t.disabled) t.focus();
+}
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && cur) closeClue(); });
+
+/* ---------- final jeopardy ---------- */
+function openFinal() {
+  if (!state.final) state.final = { pick: 0, stage: "wager", wagers: state.teams.map(() => 0), judged: state.teams.map(() => null) };
+  state.mode = "final";
+  render();
+}
+
+function maxWager(i) { return Math.max(0, state.teams[i].score); }
+
+function renderFinal() {
+  const f = state.final;
+  const box = $("#final");
+  box.replaceChildren();
+  box.append(h("h2", {}, "Final Jeopardy"));
+
+  if (f.stage === "wager") {
+    box.append(h("p", { style: "margin:0;color:var(--muted)" }, "Category: The Glorious Mysteries. Each team wagers up to its current score, then the clue is revealed. Teams with no points wager nothing."));
+    if (FINALS.length > 1) {
+      const sel = h("select", { id: "finalPick", onchange: (e) => { f.pick = Number(e.target.value); } });
+      FINALS.forEach((x, i) => sel.append(h("option", { value: String(i), selected: i === f.pick }, "Clue " + (i + 1))));
+      box.append(h("div", { class: "field" }, h("label", { for: "finalPick" }, "Which final clue"), sel));
+    }
+    const w = h("div", { class: "wagers" });
+    state.teams.forEach((t, i) => {
+      const max = maxWager(i);
+      w.append(h("div", { class: "wrow" },
+        h("label", { for: "wg" + i }, t.name + " (up to " + fmt(max) + ")"),
+        h("input", {
+          id: "wg" + i, type: "number", min: "0", max: String(max), step: "1", value: String(f.wagers[i]), disabled: max === 0,
+          oninput: (e) => { let v = Math.floor(Number(e.target.value) || 0); v = Math.min(Math.max(v, 0), max); f.wagers[i] = v; }
+        })));
+    });
+    box.append(w);
+    box.append(h("div", { class: "row-actions" },
+      h("button", { class: "btn primary", type: "button", onclick: () => { f.stage = "clue"; renderFinal(); } }, "Lock wagers and show clue"),
+      h("button", { class: "btn", type: "button", onclick: backToBoard }, "Back to board")));
+    return;
+  }
+
+  box.append(h("div", { class: "cluebox" }, FINALS[f.pick].q));
+
+  if (f.stage === "clue") {
+    box.append(h("div", { class: "row-actions" },
+      h("button", { class: "btn primary", type: "button", onclick: () => { f.stage = "answer"; renderFinal(); } }, "Reveal answer")));
+    return;
+  }
+
+  box.append(h("div", { class: "ansbox" }, FINALS[f.pick].a));
+  const judge = h("div", { class: "judge" });
+  state.teams.forEach((t, i) => {
+    const row = h("div", { class: "jrow" }, h("span", {}, t.name + " wagered " + fmt(f.wagers[i])));
+    if (f.judged[i] === null) {
+      row.append(h("span", { class: "bt", style: "display:flex;gap:8px" },
+        h("button", { class: "btn good", type: "button", onclick: () => judgeFinal(i, +1) }, "Right +" + fmt(f.wagers[i])),
+        h("button", { class: "btn bad", type: "button", onclick: () => judgeFinal(i, -1) }, "Wrong −" + fmt(f.wagers[i]))));
+    } else {
+      row.append(h("span", { class: "res" }, f.judged[i] > 0 ? "Right" : "Wrong"));
+    }
+    judge.append(row);
+  });
+  box.append(judge);
+
+  if (f.judged.every((x) => x !== null)) {
+    const top = Math.max(...state.teams.map((t) => t.score));
+    const names = state.teams.filter((t) => t.score === top).map((t) => t.name);
+    box.append(h("div", { class: "winner" }, (names.length > 1 ? "Tie: " : "Winner: ") + names.join(" and ") + " with " + fmt(top)));
+  }
+  box.append(h("div", { class: "row-actions" }, h("button", { class: "btn", type: "button", onclick: backToBoard }, "Back to board")));
+}
+
+function judgeFinal(i, sign) {
+  const f = state.final;
+  state.teams[i].score += sign * f.wagers[i];
+  f.judged[i] = sign;
+  renderScores();
+  renderFinal();
+}
+
+function backToBoard() { state.mode = "game"; render(); }
+
+/* ---------- screens ---------- */
+function render() {
+  const m = state.mode;
+  $("#setup").hidden = m !== "setup";
+  $("#scores").hidden = m === "setup";
+  $("#board").hidden = m !== "game";
+  $("#final").hidden = m !== "final";
+  $("#tools").hidden = m === "setup";
+  $("#finalBtn").hidden = m === "final";
+  if (m === "setup") { $("#teamCount").value = String(state.count); $("#penalty").checked = !!state.penalty; renderNames(); }
+  if (m !== "setup") renderScores();
+  if (m === "game") renderBoard();
+  if (m === "final") renderFinal();
+}
+
+$("#penalty").addEventListener("change", (e) => { state.penalty = e.target.checked; });
+$("#teamCount").addEventListener("change", (e) => { state.count = Number(e.target.value); renderNames(); });
+$("#startBtn").addEventListener("click", startGame);
+$("#finalBtn").addEventListener("click", openFinal);
+$("#newBtn").addEventListener("click", () => {
+  if (state.teams.some((t) => t.score !== 0) || state.board.some((row) => row.some((c) => c.used))) {
+    if (!confirmNew()) return;
+  }
+  state.mode = "setup"; state.final = null; render();
+});
+
+/* A confirm dialog is blocked in the viewer, so ask with a two-click button instead. */
+let armed = false;
+function confirmNew() {
+  if (armed) { armed = false; $("#newBtn").textContent = "New game"; return true; }
+  armed = true;
+  $("#newBtn").textContent = "Click again to confirm";
+  setTimeout(() => { armed = false; $("#newBtn").textContent = "New game"; }, 3500);
+  return false;
+}
+
+function start(saved) {
+  if (saved && saved.teams && saved.board) {
+    state = Object.assign(state, saved);
+    if (state.mode === "final" && !state.final) state.mode = "game";
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(state)));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

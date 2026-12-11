@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mysteries of the Rosary Jeopardy</title>
+<meta name="claude:search" content="A landing page for Jeopardy-style review games on the Mysteries of the Rosary. Four large cards, one for each set (Joyful, Luminous, Sorrowful, Glorious), each in its own color scheme, link to a playable quiz game. Dark plum background with ivory, blue, purple, and crimson cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plan: dark plum stage so four differently colored cards each read as their own world. One column on phones, two on wide screens. */
+:root{--stage:#120e18;--stage-text:#f3ecf8;--stage-muted:#b9acc9;--gold:#f0c35a;--display:'Oswald','Arial Narrow',Arial,sans-serif;--body:'Spectral',Georgia,serif}
+html{color-scheme:dark;height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:radial-gradient(1100px 520px at 50% -8%,#2a1d3a,var(--stage));color:var(--stage-text);font-family:var(--body);font-size:18px;line-height:1.5}
+h1,h2{margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{max-width:1040px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(16px,4vw,32px) 8px;text-align:center}
+.hero svg{width:30px;height:42px;margin-bottom:14px;fill:var(--gold)}
+.hero h1{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(26px,5.6vw,52px);color:var(--gold);line-height:1.08}
+.hero p{max-width:560px;margin:14px auto 0;color:var(--stage-muted);font-style:italic}
+</style>
+<header class="hero">
+  <svg viewBox="0 0 26 36" aria-hidden="true"><path d="M10 0h6v11h10v6H16v19h-6V17H0v-6h10z"/></svg>
+  <h1>Mysteries of the Rosary</h1>
+  <p>A Jeopardy review game for each set of mysteries. Choose a set, divide into teams, and play.</p>
+</header>
+
+<style>
+.sets{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,36px) clamp(16px,4vw,32px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.set{display:block;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;transition:transform .18s ease}
+a.set:hover{transform:translateY(-3px)}
+.band{height:12px;background:var(--head)}
+.set .body{padding:clamp(18px,3vw,28px);display:grid;gap:12px}
+.set h2{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(22px,3.4vw,30px);color:var(--title);line-height:1.15}
+.days{margin:0;font-style:italic;opacity:.85}
+.set ol{margin:0;padding-left:1.3em;display:grid;gap:2px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px}
+.t{background:var(--tile);color:var(--num);border-radius:4px;text-align:center;padding:8px 0;font-family:var(--display);font-weight:600;font-size:clamp(14px,2.4vw,19px);font-variant-numeric:tabular-nums}
+.cta{justify-self:start;margin-top:6px;background:var(--accent);color:var(--accent-text);font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.9rem;padding:9px 18px;border-radius:6px}
+.soon .cta{background:transparent;color:var(--text);border:1px dashed var(--line)}
+.soon{cursor:default}
+</style>
+<main class="sets">
+<div class="set soon" style="--bg:#fbf8ef;--text:#14294b;--title:#1b3f78;--head:#e2bd55;--head-text:#14294b;--tile:#2a5598;--num:#f7d97a;--accent:#1b3f78;--accent-text:#ffffff;--line:#d9c98f" aria-disabled="true"><div class="band"></div><div class="body"><h2>The Joyful Mysteries</h2><p class="days">Prayed on Monday and Saturday</p><ol><li>The Annunciation</li><li>The Visitation</li><li>The Nativity</li><li>The Presentation</li><li>The Finding in the Temple</li></ol><div class="strip" aria-hidden="true"><span class="t">100</span><span class="t">200</span><span class="t">300</span><span class="t">400</span><span class="t">500</span></div><span class="cta">Coming soon</span></div></div>
+<div class="set soon" style="--bg:#0c1a38;--text:#dce8ff;--title:#fff0b3;--head:#1f7a5c;--head-text:#ffffff;--tile:#254f9a;--num:#fff0b3;--accent:#6b46a8;--accent-text:#ffffff;--line:#3b5a9a" aria-disabled="true"><div class="band"></div><div class="body"><h2>The Luminous Mysteries</h2><p class="days">Prayed on Thursday</p><ol><li>The Baptism of Jesus</li><li>The Wedding at Cana</li><li>The Proclamation of the Kingdom</li><li>The Transfiguration</li><li>The Institution of the Eucharist</li></ol><div class="strip" aria-hidden="true"><span class="t">100</span><span class="t">200</span><span class="t">300</span><span class="t">400</span><span class="t">500</span></div><span class="cta">Coming soon</span></div></div>
+<a class="set" style="--bg:#150a1f;--text:#f3ecf8;--title:#f0c35a;--head:#8a1f33;--head-text:#ffffff;--tile:#40205f;--num:#f0c35a;--accent:#8a1f33;--accent-text:#ffffff;--line:#6a3d91" href="sorrowful.html"><div class="band"></div><div class="body"><h2>The Sorrowful Mysteries</h2><p class="days">Prayed on Tuesday and Friday</p><ol><li>The Agony in the Garden</li><li>The Scourging at the Pillar</li><li>The Crowning with Thorns</li><li>The Carrying of the Cross</li><li>The Crucifixion</li></ol><div class="strip" aria-hidden="true"><span class="t">100</span><span class="t">200</span><span class="t">300</span><span class="t">400</span><span class="t">500</span></div><span class="cta">Play the game</span></div></a>
+<a class="set" style="--bg:#fff8e8;--text:#3a0a14;--title:#9b1b30;--head:#e0b13c;--head-text:#4a0b16;--tile:#9b1b30;--num:#f9de8a;--accent:#9b1b30;--accent-text:#ffffff;--line:#dcc17a" href="glorious.html"><div class="band"></div><div class="body"><h2>The Glorious Mysteries</h2><p class="days">Prayed on Wednesday and Sunday</p><ol><li>The Resurrection</li><li>The Ascension</li><li>The Descent of the Holy Spirit</li><li>The Assumption of Mary</li><li>The Coronation of Mary</li></ol><div class="strip" aria-hidden="true"><span class="t">100</span><span class="t">200</span><span class="t">300</span><span class="t">400</span><span class="t">500</span></div><span class="cta">Play the game</span></div></a>
+</main>
+</body>
+</html>
