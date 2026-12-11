@@ -8,7 +8,7 @@
 <li>Sorrowful: ✅ </li>
 <li>Luminous: Not Started</li> 
 <li>Joyful: Not Started</li>
-<li> Glorious: In Progress </li>
+<li> Glorious: ✅ </li>
 </ul>
 
 
